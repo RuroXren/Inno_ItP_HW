@@ -1,14 +1,26 @@
 #include <stdio.h>
 #include <string.h>
-
+// Define modes to make work easier and make the code cleaner
 #define IDLE 0
 #define ACTIVE 1
 #define SAFE 2
-
+// Define macros is much faster than creating functions
 #define abs(a) ((a) < 0 ? (-a) : (a))
 #define max(a, b) ((a) > (b) ? (a) : (b))
 #define min(a, b) ((a) < (b) ? (a) : (b))
 
+// "print_result" it is my function that helps to write only 1 line in each "Command compare" for output
+void print_result(FILE *output, int code, int *accepted, int *rejected) {
+    fprintf(output, "R %d\n", code);
+
+    if (code > 0) {
+        (*accepted)++;
+    } else {
+        (*rejected)++;
+    }
+}
+
+// "start_cmd" function requires 2 integers and 1 pointer. Returns integer as a code and changed "mode"
 int start_cmd(int *mode, int battery, int heat) {
     if (*mode == ACTIVE) {
         return -1;
@@ -27,6 +39,7 @@ int start_cmd(int *mode, int battery, int heat) {
     return 1;
 }
 
+// "stop_cmd" function requires 1 pointer. Returns integer as a code and changed "mode"
 int stop_cmd(int *mode) {
     if (*mode != ACTIVE) {
         return -5;
@@ -36,6 +49,7 @@ int stop_cmd(int *mode) {
     return 2;
 }
 
+// "move_cmd" function requires 4 integer and 6 pointers. Returns integer as a code and changed integers like "x, y, battery, heat, mode, distance"
 int move_cmd(int dx, int dy, int *x, int *y, int *battery, int *heat, int *mode, int *distance, int cargo, int L) {
     if (*mode != ACTIVE) {
         return -10;
@@ -68,6 +82,7 @@ int move_cmd(int dx, int dy, int *x, int *y, int *battery, int *heat, int *mode,
     return 3;
 }
 
+// "load_cmd" function requires 5 integers and 1 pointer. Returns integer as a code and changed "cargo"
 int load_cmd(int w, int mode, int x, int y, int *cargo, int CAP) {
     if (mode != IDLE) {
         return -20;
@@ -86,6 +101,7 @@ int load_cmd(int w, int mode, int x, int y, int *cargo, int CAP) {
     return 4;
 }
 
+// "unload_cmd" function requires 2 integer and 1 pointer. Returns integer as a code and changed "cargo"
 int unload_cmd(int w, int mode, int *cargo) {
     if (mode == ACTIVE) {
         return -30;
@@ -101,6 +117,7 @@ int unload_cmd(int w, int mode, int *cargo) {
     return 5;
 }
 
+// "cool_cmd" function requires 1 integer and 2 pointers. Returns integer as a code and changed integers like "mode, heat"
 int cool_cmd(int *mode, int *heat, int battery) {
     if (*mode == ACTIVE) {
         return -40;
@@ -113,6 +130,7 @@ int cool_cmd(int *mode, int *heat, int battery) {
     return 6;
 }
 
+// "recharge_cmd" function requires 5 integers and 2 pointers. Returns integer as a code and changed integers like "mode, battery"
 int recharge_cmd(int amount, int *mode, int x, int y, int *battery, int BMAX, int heat) {
     if (*mode == ACTIVE) {
         return -50;
@@ -131,6 +149,7 @@ int recharge_cmd(int amount, int *mode, int x, int y, int *battery, int BMAX, in
     return 7;
 }
 
+// "save_cmd" function requires 6 integers, 1 array and 1 pointer. Returns integer as a code and changed "checkpoint_valid"
 int save_cmd(int x, int y, int battery, int heat, int cargo, int mode, int checkpoint[5], int *checkpoint_valid) {
     if (mode != IDLE) {
         return -60;
@@ -146,6 +165,7 @@ int save_cmd(int x, int y, int battery, int heat, int cargo, int mode, int check
     return 8;
 }
 
+// "restore_cmd" function requires 1 array and 8 pointers. Returns integer as a code and changed integers like "x, y, battery, heat, cargo, mode, checkpoint_valid, restores"
 int restore_cmd(int *x, int *y, int *battery, int *heat, int *cargo, int *mode, int checkpoint[5], int *checkpoint_valid, int *restores) {
     if (*mode == ACTIVE) {
         return -70;
@@ -166,15 +186,16 @@ int restore_cmd(int *x, int *y, int *battery, int *heat, int *cargo, int *mode, 
 }
 
 int main() {
+    // Open files
     FILE *input = fopen("input.txt", "r");
     FILE *output = fopen("output.txt", "w");
-
+    // Input variables
     int B0, BMAX, H0, CAP, L;
     int n;
-
+    // Get input
     fscanf(input, "%d %d %d %d %d", &B0, &BMAX, &H0, &CAP, &L);
     fscanf(input, "%d", &n);
-
+    // Define others variables
     int x = 0;
     int y = 0;
 
@@ -189,115 +210,78 @@ int main() {
     int restores = 0;
     int checkpoint_valid = 0;
     int checkpoint[5];
-
+    // Define "buffers" for commands and for output
     char cmd[20];
     int code;
 
     int i;
     for (i = 0; i < n; ++i) {
+        // Take 1 word
         fscanf(input, "%19s", cmd);
-
+        // Compare to aviable commands
         if (strcmp(cmd, "START") == 0) {
             code = start_cmd(&mode, battery, heat);
 
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "STOP") == 0) {
             code = stop_cmd(&mode);
 
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "MOVE") == 0) {
+            // This command has 2 inputs. That's why we do fscanf
             int dx, dy;
             fscanf(input, "%d %d", &dx, &dy);
 
             code = move_cmd(dx, dy, &x, &y, &battery, &heat, &mode, &distance, cargo, L);
 
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "LOAD") == 0) {
+            // This command has 1 input. That's why we do fscanf
             int w;
             fscanf(input, "%d", &w);
 
             code = load_cmd(w, mode, x, y, &cargo, CAP);
 
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "UNLOAD") == 0) {
+            // This command has 1 input. That's why we do fscanf
             int w;
             fscanf(input, "%d", &w);
 
             code = unload_cmd(w, mode, &cargo);
 
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "COOL") == 0) {
             code = cool_cmd(&mode, &heat, battery);
 
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "RECHARGE") == 0) {
+            // This command has 1 input. That's why we do fscanf
             int amount;
             fscanf(input, "%d", &amount);
 
             code = recharge_cmd(amount, &mode, x, y, &battery, BMAX, heat);
 
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "SAVE") == 0) {
             code = save_cmd(x, y, battery, heat, cargo, mode, checkpoint, &checkpoint_valid);
-            
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "RESTORE") == 0) {
             code = restore_cmd(&x, &y, &battery, &heat, &cargo, &mode, checkpoint, &checkpoint_valid, &restores);
-            
-            fprintf(output, "R %d\n", code);
-            if (code > 0) {
-                accepted++;
-            } else {
-                rejected++;
-            }
+
+            print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "STATUS") == 0) {
             fprintf(output, "S %d %d %d %d %d %d %d %d %d %d %d\n", x, y, battery, heat, cargo, mode, distance, accepted, rejected, restores, checkpoint_valid);
         }
     }
+    // Final print
     fprintf(output, "F %d %d %d %d %d %d %d %d %d %d %d", x, y, battery, heat, cargo, mode, distance, accepted, rejected, restores, checkpoint_valid);
 
+    // We must close opened files
     fclose(input);
     fclose(output);
-    
+
+    // Because our function is "int main() {...}" It must return integer no matter which one 
     return 0;
 }
