@@ -165,12 +165,12 @@ int save_cmd(int x, int y, int battery, int heat, int cargo, int mode, int check
     return 8;
 }
 
-// "restore_cmd" function requires 1 array and 8 pointers. Returns integer as a code and changed integers like "x, y, battery, heat, cargo, mode, checkpoint_valid, restores"
-int restore_cmd(int *x, int *y, int *battery, int *heat, int *cargo, int *mode, int checkpoint[5], int *checkpoint_valid, int *restores) {
+// "restore_cmd" function requires 1 array and 8 pointers. Returns integer as a code and changed integers like "x, y, battery, heat, cargo, mode, restores"
+int restore_cmd(int *x, int *y, int *battery, int *heat, int *cargo, int *mode, int checkpoint[5], int checkpoint_valid, int *restores) {
     if (*mode == ACTIVE) {
         return -70;
     }
-    if (*checkpoint_valid == 0) {
+    if (checkpoint_valid == 0) {
         return -71;
     }
 
@@ -268,7 +268,7 @@ int main() {
 
             print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "RESTORE") == 0) {
-            code = restore_cmd(&x, &y, &battery, &heat, &cargo, &mode, checkpoint, &checkpoint_valid, &restores);
+            code = restore_cmd(&x, &y, &battery, &heat, &cargo, &mode, checkpoint, checkpoint_valid, &restores);
 
             print_result(output, code, &accepted, &rejected);
         } else if (strcmp(cmd, "STATUS") == 0) {
@@ -276,7 +276,7 @@ int main() {
         }
     }
     // Final print
-    fprintf(output, "F %d %d %d %d %d %d %d %d %d %d %d", x, y, battery, heat, cargo, mode, distance, accepted, rejected, restores, checkpoint_valid);
+    fprintf(output, "F %d %d %d %d %d %d %d %d %d %d %d\n", x, y, battery, heat, cargo, mode, distance, accepted, rejected, restores, checkpoint_valid);
 
     // We must close opened files
     fclose(input);
