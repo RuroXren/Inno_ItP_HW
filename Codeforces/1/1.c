@@ -1,3 +1,4 @@
+//e.nikitin@innopolis.university
 #include <stdio.h>
 #include <string.h>
 // Define modes to make work easier and make the code cleaner
