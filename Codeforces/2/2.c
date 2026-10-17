@@ -233,6 +233,8 @@ int main() {
         races[i].diqa = 0;
         races[i].winner = 0;
 
+        int l_pos = 0;
+
         /* Then we start another loop for drivers in current race*/
         for (int j = 0; j < k; j++) {
             int d_id;
@@ -241,39 +243,25 @@ int main() {
 
             fscanf(in, "%d %d %20s", &d_id, &d_pos, r_text);
 
+            if (d_pos > l_pos) {
+                l_pos = d_pos;
+            }
+            races[i].results[j].driver_id = d_id;
+            races[i].results[j].position = d_pos;
+
             if (strcmp(r_text, "FINISHED") == 0) {
                 float f_time;
                 fscanf(in, "%f", &f_time);
-
+                
                 races[i].results[j].driver_id = d_id;
                 races[i].results[j].position = d_pos;
                 races[i].results[j].result_type = FINISHED;
                 races[i].results[j].extra.finish_time = f_time;
                 races[i].finished++;
-                //Then we need to give points to drivers and his team
-
-                int idd = findd(d_id);
-                // Also we need to give cool revard for our winner in this race
-                if (idd != -1) {
-                    int point = get_point(races[i].r_type, d_pos);
-
-                    drivers[idd].races_completed++;
-                    drivers[idd].points += point;
-
-                    teams[drivers[idd].t_i].points += point;
-
-                    if (d_pos == 1) {
-                        drivers[idd].wins++;
-                        teams[drivers[idd].t_i].wins++;
-                        races[i].winner = d_id;
-                    }
-                }
             } else if (strcmp(r_text, "DID_NOT_FINISH") == 0) {
                 char reason[14];
                 fscanf(in, "%13s", reason);
 
-                races[i].results[j].driver_id = d_id;
-                races[i].results[j].position = d_pos;
                 races[i].results[j].result_type = DID_NOT_FINISH;
                 races[i].results[j].extra.dnf_reason = copy(reason);
                 races[i].dnf++;
@@ -281,11 +269,56 @@ int main() {
                 char reason[25];
                 fscanf(in, "%24s", reason);
 
-                races[i].results[j].driver_id = d_id;
-                races[i].results[j].position = d_pos;
                 races[i].results[j].result_type = DISQUALIFIED_RESULT;
                 races[i].results[j].extra.disqualification_reason = copy(reason);
                 races[i].diqa++;
+            }
+        }
+
+        int f_finpos = -1;
+
+        for (int j = 0;j < k;j++) {
+            if (races[i].results[j].result_type == FINISHED) {
+                if (f_finpos == -1 || races[i].results[j].position < f_finpos) {
+                    f_finpos = races[i].results[j].position;
+                }
+            }
+        }
+
+        int sverhu = 0;
+
+        for (int j = 0;j < k;j++) {
+            if (races[i].results[j].result_type != FINISHED && races[i].results[j].position < f_finpos) {
+                sverhu++;
+            }
+        }
+
+        for (int j = 0;j < k;j++) {
+            if (races[i].results[j].result_type == FINISHED) {
+                int super_pos = races[i].results[j].position - sverhu;
+
+                races[i].results[j].position = super_pos;
+                if (super_pos == 1) {
+                    races[i].winner = races[i].results[j].driver_id;
+                }
+
+                int idd = findd(races[i].results[j].driver_id);
+
+                if (idd != -1) {
+                    int point = get_point(races[i].r_type, super_pos);
+
+                    drivers[idd].races_completed++;
+                    drivers[idd].points += point;
+
+                    teams[drivers[idd].t_i].points += point;
+
+                    if (super_pos == 1) {
+                        drivers[idd].wins++;
+                        teams[drivers[idd].t_i].wins++;
+                    }
+                }
+            } else {
+                races[i].results[j].position = l_pos;
             }
         }
     }
@@ -505,12 +538,4 @@ int main() {
     fclose(out);
     return 0;
 }
-/* Only God shall know what I have penned here, for my memory is too frail to retain this creation.
-I shall not remember, I shall not know; yet time alone will reveal when I finally comprehend my own work.
-O Lord, grant strength unto me and unto my creation—strength capable of enduring all adversities and all ailments.
-For in this darkened world, only the light of thawing hope illuminates my path.
-Grant me, then, the meaning behind writing such a lengthy text.
-This creation of mine is unworthy of me, a sinner. So let it embark upon its journey and rejoice in this existence.
-While I, sinful and incorrigible, burn in Hell beyond the veil of death, remember me as I am, and let me proceed toward redemption with my hope intact.
-May blessing overtake this code. Though I suffer immeasurable torments for my sins, let them recall that I undertook this task without a single drop of regret.
-Let it be but a drop of courage before the Just Judgment. For I shall pray not for myself, but for my creation. */
+/* There was a very long text */
