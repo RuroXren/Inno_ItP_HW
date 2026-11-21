@@ -1,7 +1,10 @@
+/* e.nikitin@innopolis.university */
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Scanner;
 
 /*
 The whole code has 4 part:
@@ -10,7 +13,7 @@ The whole code has 4 part:
     3. Festival
     4. CommandProcessor
 
-I also added JavaDoc for class, interface, methods that have more than "return a;"
+I also added JavaDoc for class, interface, methods that have more than simple return
 */
 
 /* FIRST PART */
@@ -392,6 +395,9 @@ class Performance implements Reportable {
 
 /* THIRD PART */
 
+/**
+ * Manages the festival: performers, stages, schedule, ticket sales and budget.
+ */
 class Festival {
     // CONSTANTS
     private static final int START_BUDGET = 2000;
@@ -424,6 +430,10 @@ class Festival {
     private int nextPerformerId;
     private int nextTicketId;
 
+    /**
+     * Creates a festival with the default stages, starting budget and empty
+     * collections.
+     */
     public Festival() {
         this.budget = START_BUDGET;
         this.ticketRevenue = 0;
@@ -447,18 +457,59 @@ class Festival {
         }
     }
 
+    /**
+     * Registers a singer.
+     *
+     * @param name      the singer name
+     * @param voiceType the voice type
+     * @param duration  the performance duration
+     * @param fee       the performance fee
+     * @return a registration confirmation message
+     */
     public String addSinger(String name, String voiceType, int duration, int fee) {
         return regPerf(new Singer(nextPerformerId, name, voiceType, duration, fee));
     }
 
+    /**
+     * Registers a band.
+     *
+     * @param name     the band name
+     * @param members  the number of members
+     * @param duration the performance duration
+     * @param fee      the performance fee
+     * @return a registration confirmation message
+     */
     public String addBand(String name, int members, int duration, int fee) {
         return regPerf(new Band(nextPerformerId, name, members, duration, fee));
     }
 
+    /**
+     * Registers a DJ.
+     *
+     * @param name     the DJ name
+     * @param genre    the music genre
+     * @param duration the performance duration
+     * @param fee      the performance fee
+     * @return a registration confirmation message
+     */
     public String addDJ(String name, String genre, int duration, int fee) {
         return regPerf(new DJ(nextPerformerId, name, genre, duration, fee));
     }
 
+    /**
+     * Schedules a performer on a stage at the given hour if all conditions are met.
+     *
+     * <p>
+     * Checks that the performer and stage exist, the performer is not already
+     * scheduled, the timing is valid, the stage is not full, no overlap occurs and
+     * the budget is sufficient. On success, deducts the fee from the budget.
+     * </p>
+     *
+     * @param performerId the performer id
+     * @param stageId     the stage id
+     * @param startHour   the performance start hour
+     * @return a success message or an error description
+     */
     public String schedule(int performerId, int stageId, int startHour) {
         Performer perf = findPerf(performerId);
         Stage stage = findStage(stageId);
@@ -496,6 +547,18 @@ class Festival {
         return perf.getName() + " scheduled on " + stage.getName() + " at " + startHour + ":00";
     }
 
+    /**
+     * Sells a ticket to the specified purchaser.
+     *
+     * <p>
+     * Fails if the maximum ticket capacity has been reached. On success,
+     * updates the ticket count by type, the revenue and the budget.
+     * </p>
+     *
+     * @param purchaserName the purchaser name
+     * @param type          the ticket type
+     * @return a sale confirmation or an error description
+     */
     public String sell(String purchaserName, TicketType type) {
         if (tickets.size() >= MAX_TICKETS) {
             return "Error: Maximum ticket capacity reached";
@@ -514,6 +577,11 @@ class Festival {
         return newTicket.getSaleConfirmation();
     }
 
+    /**
+     * Builds a report of all registered performers.
+     *
+     * @return the performers report
+     */
     public String performersReport() {
         String msg1 = "PERFORMERS:\n";
         if (performers.isEmpty()) {
@@ -527,6 +595,14 @@ class Festival {
         return msg1 + msg2;
     }
 
+    /**
+     * Builds a report of the festival program, sorted by start hour, stage and
+     * performer.
+     *
+     * @param includeMessages whether to include the performer's performance
+     *                        description
+     * @return the program report
+     */
     public String programReport(boolean includeMessages) {
         String msg1 = "FESTIVAL PROGRAM:\n";
         if (performances.isEmpty()) {
@@ -550,6 +626,11 @@ class Festival {
         return msg1 + msg2;
     }
 
+    /**
+     * Builds a report of all sold tickets.
+     *
+     * @return the tickets report
+     */
     public String ticketsReport() {
         String msg1 = "TICKETS:\n";
         if (tickets.isEmpty()) {
@@ -563,11 +644,21 @@ class Festival {
         return msg1 + msg2;
     }
 
+    /**
+     * Builds a budget report with budget, revenue, expenses and profit.
+     *
+     * @return the budget report
+     */
     public String budgetReport() {
         return "Budget: " + budget + "\nRevenue: " + ticketRevenue + "\nExpenses: " + performerExpenses + "\nProfit: "
                 + getProfit();
     }
 
+    /**
+     * Builds the final festival statistics report: program, counts and budget.
+     *
+     * @return the final report
+     */
     public String finalReport() {
         String title = "FESTIVAL STATISTICS:\n";
         String performe = "Registered performers: " + performers.size() + "\n";
@@ -585,12 +676,25 @@ class Festival {
     }
 
     // Own methods
+
+    /**
+     * Registers a performer and assigns it the next id.
+     *
+     * @param performer the performer to register
+     * @return a registration confirmation message
+     */
     private String regPerf(Performer performer) {
         performers.add(performer);
         nextPerformerId++;
         return "Performer #" + performer.getId() + " registered: " + performer.getName();
     }
 
+    /**
+     * Finds a performer by id.
+     *
+     * @param id the performer id
+     * @return the performer, or {@code null} if not found
+     */
     private Performer findPerf(int id) {
         for (Performer perf : performers) {
             if (perf.getId() == id) {
@@ -600,6 +704,12 @@ class Festival {
         return null;
     }
 
+    /**
+     * Finds a stage by id.
+     *
+     * @param id the stage id
+     * @return the stage, or {@code null} if not found
+     */
     private Stage findStage(int id) {
         for (Stage st : stages) {
             if (st.getId() == id) {
@@ -611,8 +721,130 @@ class Festival {
 
 }
 
+/* FOURTH PART */
+
+/**
+ * Processes text commands entered by the user and delegates them to the
+ * {@link Festival}.
+ */
+class CommandProcessor {
+    /* Positions of the command arguments in the tokens array. */
+    private static final int INDEX_3 = 3;
+    private static final int INDEX_4 = 4;
+    private static final int INDEX_5 = 5;
+
+    private Festival festival;
+
+    /**
+     * Creates a command processor with a new {@link Festival}.
+     */
+    public CommandProcessor() {
+        this.festival = new Festival();
+    }
+
+    /**
+     * Processes one input line and executes the corresponding command.
+     *
+     * <p>
+     * Supported commands: {@code ADD}, {@code PERFORMERS}, {@code SCHEDULE},
+     * {@code PROGRAM}, {@code SELL}, {@code TICKETS}, {@code BUDGET}, {@code END}.
+     * Blank lines are ignored.
+     * </p>
+     *
+     * @param line the input line
+     * @return {@code true} to continue processing, {@code false} after {@code END}
+     */
+    public boolean process(String line) {
+        line = line.trim();
+        if (line.isEmpty()) {
+            return true;
+        }
+        String[] tokens = line.split("\\s+");
+        String cmd = tokens[0].toUpperCase();
+
+        switch (cmd) {
+            case "ADD":
+                System.out.println(processAdd(tokens));
+                break;
+            case "PERFORMERS":
+                System.out.println(festival.performersReport());
+                break;
+            case "SCHEDULE":
+                System.out.println(festival.schedule(Integer.parseInt(tokens[1]), Integer.parseInt(tokens[2]),
+                        Integer.parseInt(tokens[INDEX_3])));
+                break;
+            case "PROGRAM":
+                System.out.println(festival.programReport(false));
+                break;
+            case "SELL":
+                System.out.println(festival.sell(tokens[1], TicketType.valueOf(tokens[2].toUpperCase())));
+                break;
+            case "TICKETS":
+                System.out.println(festival.ticketsReport());
+                break;
+            case "BUDGET":
+                System.out.println(festival.budgetReport());
+                break;
+            case "END":
+                System.out.println(festival.finalReport());
+                return false;
+            default:
+                return printInvalid();
+        }
+        return true;
+    }
+
+    /**
+     * Handles the {@code ADD} command and registers the requested performer type.
+     *
+     * @param tokens the tokenized input line
+     * @return a registration confirmation, or an empty string for an unknown type
+     */
+    private String processAdd(String[] tokens) {
+        String type = tokens[1].toUpperCase();
+        switch (type) {
+            case "SINGER":
+                return festival.addSinger(
+                        tokens[2],
+                        tokens[INDEX_3],
+                        Integer.parseInt(tokens[INDEX_4]),
+                        Integer.parseInt(tokens[INDEX_5]));
+            case "BAND":
+                return festival.addBand(
+                        tokens[2],
+                        Integer.parseInt(tokens[INDEX_3]),
+                        Integer.parseInt(tokens[INDEX_4]),
+                        Integer.parseInt(tokens[INDEX_5]));
+            case "DJ":
+                return festival.addDJ(
+                        tokens[2],
+                        tokens[INDEX_3],
+                        Integer.parseInt(tokens[INDEX_4]),
+                        Integer.parseInt(tokens[INDEX_5]));
+            default:
+                return "";
+        }
+    }
+
+    /**
+     * Catch an unknown command and do nothing.
+     *
+     * @return {@code true} to continue processing
+     */
+    private boolean printInvalid() {
+        System.out.println("Error: Invalid input argument");
+        return true;
+    }
+}
+
 public class Main {
     public static void main(String[] args) {
-
+        CommandProcessor processor = new CommandProcessor();
+        Scanner scanner = new Scanner(System.in);
+        while (scanner.hasNextLine()) {
+            if (!processor.process(scanner.nextLine())) {
+                break;
+            }
+        }
     }
 }
