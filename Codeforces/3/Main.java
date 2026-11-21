@@ -6,15 +6,28 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Scanner;
 
-/*
-The whole code has 4 part:
-    1. Performer and Ticket
-    2. Stage and Performance
-    3. Festival
-    4. CommandProcessor
+public class Main {
+    public static void main(String[] args) {
+        CommandProcessor processor = new CommandProcessor();
+        Scanner scanner = new Scanner(System.in);
+        while (scanner.hasNextLine()) {
+            if (!processor.process(scanner.nextLine())) {
+                break;
+            }
+        }
+    }
+}
 
-I also added JavaDoc for class, interface, methods that have more than simple return
-*/
+/*
+ * The whole code has 4 part:
+ * 1. Performer and Ticket
+ * 2. Stage and Performance
+ * 3. Festival
+ * 4. CommandProcessor
+ * 
+ * I also added JavaDoc for class, interface, methods that have more than simple
+ * return
+ */
 
 /* FIRST PART */
 
@@ -834,17 +847,5 @@ class CommandProcessor {
     private boolean printInvalid() {
         System.out.println("Error: Invalid input argument");
         return true;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        CommandProcessor processor = new CommandProcessor();
-        Scanner scanner = new Scanner(System.in);
-        while (scanner.hasNextLine()) {
-            if (!processor.process(scanner.nextLine())) {
-                break;
-            }
-        }
     }
 }
