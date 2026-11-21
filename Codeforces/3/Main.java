@@ -528,26 +528,26 @@ class Festival {
         Stage stage = findStage(stageId);
 
         if (perf == null || stage == null) {
-            return "Error: Impossible scheduling.";
+            return "Error: Impossible scheduling";
         }
         for (Performance p : performances) {
             if (p.getPerformer().getId() == performerId) {
-                return "Error: Performer already scheduled.";
+                return "Error: Performer already scheduled";
             }
         }
         int endHour = startHour + perf.getDuration();
         if (startHour < FIRST_HOUR || startHour > LAST_START_HOUR || endHour > LAST_HOUR) {
-            return "Error: Timing problem.";
+            return "Error: Timing problem";
         }
         if (stage.isFull()) {
-            return "Error: Stage has reached its maximum number of performances.";
+            return "Error: Stage has reached its maximum number of performances";
         }
         if (stage.overlaps(startHour, startHour + perf.getDuration())) {
-            return "Error: Overlapping.";
+            return "Error: Overlapping";
         }
         int fee = perf.getFee();
         if (fee > budget) {
-            return "Error: Insufficient budget.";
+            return "Error: Insufficient budget";
         }
 
         budget = budget - fee;
@@ -845,7 +845,6 @@ class CommandProcessor {
      * @return {@code true} to continue processing
      */
     private boolean printInvalid() {
-        System.out.println("Error: Invalid input argument");
         return true;
     }
 }
