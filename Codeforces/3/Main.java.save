@@ -1,0 +1,506 @@
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+
+/*
+The whole code has 4 part:
+    1. Performer and Ticket
+    2. Stage and Performance
+    3. Fesival
+    4. CommandProcessor
+
+I also added JavaDoc for class, interface, methods that have more than "return a;"
+*/
+
+/* FIRST PART */
+
+/**
+ * Represents the ticket types, each with its own price.
+ */
+enum TicketType {
+    STANDARD(30),
+    VIP(60),
+    BACKSTAGE(100);
+
+    private int price;
+
+    /**
+     * Creates a ticket type with the specified price.
+     *
+     * @param price the ticket price
+     */
+    private TicketType(int price) {
+        this.price = price;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+}
+
+/**
+ * Represents an object that can produce a report.
+ */
+interface Reportable {
+    /**
+     * Returns a report describing this object.
+     *
+     * @return the report
+     */
+    public String getReport();
+}
+
+/**
+ * Represents a purchased ticket.
+ */
+class Ticket implements Reportable {
+    private final int id;
+    private String purchaserName;
+    private TicketType type;
+
+    /**
+     * Creates a ticket with the specified id, purchaser and type.
+     *
+     * @param id        the ticket id
+     * @param purchaser the purchaser name
+     * @param type      the ticket type
+     */
+    public Ticket(int id, String purchaser, TicketType type) {
+        this.id = id;
+        this.purchaserName = purchaser;
+        this.type = type;
+    }
+
+    @Override
+    public String getReport() {
+        return "#" + id + " " + purchaserName + " | " + type + " | " + type.getPrice();
+    }
+
+    /**
+     * Returns a short confirmation message shown after a successful sale.
+     *
+     * @return the sale confirmation
+     */
+    public String getSaleConfirmation() {
+        return "Ticket #" + id + " sold: " + type + " - " + type.getPrice();
+    }
+}
+
+/**
+ * Base class for all performers.
+ */
+abstract class Performer implements Reportable {
+    private final int id;
+    private String name;
+    private int duration;
+    private int fee;
+
+    /**
+     * Creates a performer with the specified parameters.
+     *
+     * @param id       the performer id
+     * @param name     the performer name
+     * @param duration the performance duration
+     * @param fee      the performance fee
+     */
+    public Performer(int id, String name, int duration, int fee) {
+        this.id = id;
+        this.name = name;
+        this.duration = duration;
+        this.fee = fee;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getDuration() {
+        return duration;
+    }
+
+    public int getFee() {
+        return fee;
+    }
+
+    /**
+     * Returns the performer type identifier (e.g. {@code SINGER}, {@code BAND},
+     * {@code DJ}).
+     *
+     * @return the performer type identifier
+     */
+    public abstract String getType();
+
+    /**
+     * Performs the act.
+     *
+     * @return a human-readable description of the performance
+     */
+    public abstract String perform();
+
+    /**
+     * Returns the first (repeating) part of the report.
+     *
+     * @return the first part of the report
+     */
+    protected String commonReportPart() {
+        return "#" + id + " " + getType() + " " + name + " | ";
+    }
+
+    /**
+     * Returns the last (repeating) part of the report.
+     *
+     * @return the last part of the report
+     */
+    protected String commonReportPart2() {
+        return " | duration=" + duration + " | " + "fee=" + fee;
+    }
+}
+
+/**
+ * A performer that performs with a specific voice type.
+ */
+class Singer extends Performer {
+    private String voiceType;
+
+    /**
+     * Creates a singer with the specified parameters.
+     *
+     * @param id        the singer id
+     * @param name      the singer name
+     * @param voiceType the voice type
+     * @param duration  the performance duration
+     * @param fee       the performance fee
+     */
+    public Singer(int id, String name, String voiceType, int duration, int fee) {
+        super(id, name, duration, fee);
+        this.voiceType = voiceType;
+    }
+
+    @Override
+    public String getReport() {
+        return commonReportPart() + "voice=" + voiceType + commonReportPart2();
+    }
+
+    @Override
+    public String getType() {
+        return "SINGER";
+    }
+
+    @Override
+    public String perform() {
+        return getType() + ": " + getName() + " is performing with " + voiceType + " voice.";
+    }
+}
+
+/**
+ * A performer that performs as a band with a specific number of members.
+ */
+class Band extends Performer {
+    private int members;
+
+    /**
+     * Creates a band with the specified parameters.
+     *
+     * @param id       the band id
+     * @param name     the band name
+     * @param members  the number of members
+     * @param duration the performance duration
+     * @param fee      the performance fee
+     */
+    public Band(int id, String name, int members, int duration, int fee) {
+        super(id, name, duration, fee);
+        this.members = members;
+    }
+
+    @Override
+    public String getReport() {
+        return commonReportPart() + "members=" + members + commonReportPart2();
+    }
+
+    @Override
+    public String getType() {
+        return "BAND";
+    }
+
+    @Override
+    public String perform() {
+        return getType() + ": " + getName() + " are performing with " + members + " member(s).";
+    }
+}
+
+/**
+ * A performer that performs music in a specific genre.
+ */
+class DJ extends Performer {
+    private String genre;
+
+    /**
+     * Creates a DJ with the specified parameters.
+     *
+     * @param id       the DJ id
+     * @param name     the DJ name
+     * @param genre    the music genre
+     * @param duration the performance duration
+     * @param fee      the performance fee
+     */
+    public DJ(int id, String name, String genre, int duration, int fee) {
+        super(id, name, duration, fee);
+        this.genre = genre;
+    }
+
+    @Override
+    public String getReport() {
+        return commonReportPart() + "genre=" + genre + commonReportPart2();
+    }
+
+    @Override
+    public String getType() {
+        return "DJ";
+    }
+
+    @Override
+    public String perform() {
+        return getType() + ": " + getName() + " is performing " + genre + " music.";
+    }
+}
+
+/* SECOND PART */
+
+/**
+ * Represents a stage on which performances are held.
+ */
+class Stage {
+    private final int id;
+    private String name;
+    private int maxShows;
+    private List<Performance> performances;
+
+    /**
+     * Creates a stage with the specified parameters.
+     *
+     * @param id       the stage id
+     * @param name     the stage name
+     * @param maxShows the maximum number of shows
+     */
+    public Stage(int id, String name, int maxShows) {
+        this.id = id;
+        this.name = name;
+        this.maxShows = maxShows;
+        this.performances = new ArrayList<>();
+    }
+
+    /**
+     * Checks whether the stage is full.
+     *
+     * @return {@code true} if the stage has reached its maximum number of shows
+     */
+    public boolean isFull() {
+        return performances.size() >= maxShows;
+    }
+
+    /**
+     * Checks whether the given time interval overlaps with any scheduled
+     * performance.
+     *
+     * @param start the interval start hour
+     * @param end   the interval end hour
+     * @return {@code true} if the interval overlaps a scheduled performance
+     */
+    public boolean overlaps(int start, int end) {
+        for (Performance perf : performances) {
+            if (start < perf.getEndHour() && end > perf.getStartHour()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Adds a performance to the stage's schedule.
+     *
+     * @param p the performance to add
+     */
+    public void addPerformance(Performance p) {
+        performances.add(p);
+    }
+
+    /* Own functions */
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+
+/**
+ * Represents a scheduled performance on a stage.
+ */
+class Performance implements Reportable {
+    private Performer performer;
+    private Stage stage;
+    private int startHour;
+
+    /**
+     * Creates a performance with the specified parameters.
+     *
+     * @param performer the performer
+     * @param stage     the stage
+     * @param startHour the performance start hour
+     */
+    public Performance(Performer performer, Stage stage, int startHour) {
+        this.performer = performer;
+        this.stage = stage;
+        this.startHour = startHour;
+    }
+
+    public int getStartHour() {
+        return startHour;
+    }
+
+    /**
+     * Returns the performance end hour.
+     *
+     * @return the end hour, calculated as the start hour plus the performer
+     *         duration
+     */
+    public int getEndHour() {
+        return startHour + performer.getDuration();
+    }
+
+    /* We need more functions than specified in UML diagram */
+    public Performer getPerformer() {
+        return performer;
+    }
+
+    public Stage getStage() {
+        return stage;
+    }
+
+    @Override
+    public String getReport() {
+        return startHour + ":00-" + getEndHour() + ":00 | " + stage.getName() + " | " + performer.getName() + " ("
+                + performer.getType() + ")";
+    }
+}
+
+/* THIRD PART */
+
+class Festival {
+    // CONSTANTS
+    private static final int START_BUDGET = 2000;
+    private static final int MAX_TICKETS = 200;
+    private static final int FIRST_HOUR = 10;
+    private static final int LAST_START_HOUR = 22;
+    private static final int LAST_HOUR = 23;
+    // UML
+    private List<Performer> performers;
+    private List<Stage> stages;
+    private List<Performance> performances;
+    private List<Ticket> tickets;
+    private EnumMap<TicketType, Integer> ticketCounts;
+    private int budget;
+    private int ticketRevenue;
+    private int performerExpenses;
+    // Own variables
+    private int nextPerformerId;
+    private int nextTicketId;
+
+    public Festival() {
+
+    }
+
+    public String addSinger(String name, String voiceType, int duration, int fee) {
+        return regPerf(new Singer(nextPerformerId, name, voiceType, duration, fee));
+    }
+
+    public String addBand(String name, int members, int duration, int fee) {
+        return regPerf(new Band(nextPerformerId, name, members, duration, fee));
+    }
+
+    public String addDJ(String name, String genre, int duration, int fee) {
+        return regPerf(new DJ(nextPerformerId, name, genre, duration, fee));
+    }
+
+    public String schedule(int performerId, int stageId, int startHour) {
+
+    }
+
+    public String sell(String purchaserName, TicketType type) {
+        if (tickets.size() >= MAX_TICKETS) {
+            return "Error: Maximum ticket capacity reached";
+        }
+        Ticket newTicket = new Ticket(nextTicketId, purchaserName, type);
+        tickets.add(newTicket);
+        nextTicketId++;
+
+        ticketCounts.put(type, ticketCounts.get(type) + 1);
+
+        int price = type.getPrice();
+        ticketRevenue = ticketRevenue + price;
+        budget = budget + price;
+
+        return newTicket.getSaleConfirmation();
+    }
+
+    public String performersReport() {
+
+    }
+
+    public String programReport(boolean includeMessages) {
+
+    }
+
+    public String ticketsReport() {
+
+    }
+
+    public String budgeReport() {
+
+    }
+
+    public String finalReport() {
+
+    }
+
+    public int getProfit() {
+
+    }
+
+    // Own methods
+    private String regPerf(Performer performer) {
+        performers.add(performer);
+        nextPerformerId++;
+        return "Performer #" + performer.getId() + " registered: " + performer.getName();
+    }
+
+    private Performer findPerf(int id) {
+        for (Performer perf : performers) {
+            if (perf.getId() == id) {
+                return perf;
+            }
+        }
+        return null;
+    }
+
+    private Stage findStage(int id) {
+        for (Stage st : stages) {
+            if (st.getId() == id) {
+                return st;
+            }
+        }
+        return null;
+    }
+
+}
+
+public class Main {
+    public static void main(String[] args) {
+
+    }
+}
