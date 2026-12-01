@@ -1,98 +1,72 @@
 package Lab_10;
+
 import java.util.ArrayList;
 
-
 abstract class Creature {
-    private String name = null;
-    private boolean isAlive = false;
+    protected String name;
 
-    public abstract void bear();
-    public abstract void die();
+    abstract void bear(String name);
 
-    public void shoutName() {
+    abstract void die();
+
+    void shoutName() {
         if (name != null) {
             System.out.println(name);
         } else {
-            System.out.println("error message");
+            System.out.println("Error: name is null");
         }
-    }
-
-    public void set_name(String name) {
-        this.name = name;
-    }
-    public String get_name() {
-        return name;
-    }
-    public void set_alive(boolean alive) {
-        isAlive = alive;
-    }
-}
-
-class Alien extends Creature {
-    @Override
-    public void bear() {
-        set_name("Alien");
-        set_alive(true);
-        System.out.println("The " + getClass().getSimpleName() + " " + get_name() + " was born");
-    }
-
-    @Override 
-    public void die() {
-        set_alive(false);
-        System.out.println("The " + getClass().getSimpleName() + " " + get_name() + " has died");
     }
 }
 
 class Human extends Creature {
-    @Override
-    public void bear() {
-        set_name("Human");
-        set_alive(true);
-        System.out.println("The " + getClass().getSimpleName() + " " + get_name() + " was born");
+    void bear(String name) {
+        this.name = name;
+        System.out.println("The Human " + name + " was born");
     }
 
-    @Override 
-    public void die() {
-        set_alive(false);
-        System.out.println("The " + getClass().getSimpleName() + " " + get_name() + " has died");
+    void die() {
+        System.out.println("The Human " + name + " has died");
     }
 }
 
-class Dog extends Creature{
-    @Override
-    public void bear() {
-        set_name("Dog");
-        set_alive(true);
-        System.out.println("The " + getClass().getSimpleName() + " " + get_name() + " was born");
+class Dog extends Creature {
+    void bear(String name) {
+        this.name = name;
+        System.out.println("The Dog " + name + " was born");
     }
 
-    @Override 
-    public void die() {
-        set_alive(false);
-        System.out.println("The " + getClass().getSimpleName() + " " + get_name() + " has died");
+    void die() {
+        System.out.println("The Dog " + name + " has died");
     }
 
-    public void bark() {
-        System.out.println("Bark");
+    void bark() {
+        System.out.println(name + " barks");
     }
 }
 
-class AbstractClassDemonstation {
-    public static void main(String[] args) {
-        ArrayList<Creature> creat = new ArrayList<>();
-        creat.add(new Alien());
-        creat.add(new Human());
-        creat.add(new Dog());
+class Alien extends Creature {
+    void bear(String name) {
+        this.name = name;
+        System.out.println("The Alien " + name + " was born");
+    }
 
-        for (Creature c : creat) {
-            c.bear();
-            c.shoutName();
-            c.die();
-            System.out.println(" ");
-        }
+    void die() {
+        System.out.println("The Alien " + name + " has died");
     }
 }
 
 public class Lab {
-    
+    public static void main(String[] args) {
+        ArrayList<Creature> creatures = new ArrayList<Creature>();
+        creatures.add(new Human());
+        creatures.add(new Dog());
+        creatures.add(new Alien());
+        String[] names = { "Ivan", "Rex", "Zorg" };
+        for (int i = 0; i < creatures.size(); i++) {
+            creatures.get(i).shoutName();
+            creatures.get(i).bear(names[i]);
+            creatures.get(i).shoutName();
+            creatures.get(i).die();
+        }
+    }
 }

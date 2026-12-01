@@ -1,36 +1,65 @@
 package Lab_7;
 
-public class Lab {
-    public static void main(String[] args) {
-        first(args);
+import java.util.Scanner;
+
+class Calculator {
+    double add(int a, int b) {
+        return a + b;
     }
 
-    public static void first(String[] args) {
-        int a = Integer.parseInt(args[0]);
-        char op = args[1].charAt(0);
-        int b = Integer.parseInt(args[2]);
+    double subtract(int a, int b) {
+        return a - b;
+    }
 
-        double result = Calculator.calculate(a, op, b);
+    double multiply(int a, int b) {
+        return a * b;
+    }
 
-        System.out.println(result);
+    double divide(int a, int b) {
+        if (b == 0) {
+            return -1;
+        }
+        return (double) a / b;
+    }
+
+    double calculate(int a, String operation, int b) {
+        if (operation.equals("+")) {
+            return add(a, b);
+        }
+        if (operation.equals("-")) {
+            return subtract(a, b);
+        }
+        if (operation.equals("*")) {
+            return multiply(a, b);
+        }
+        if (operation.equals("/")) {
+            return divide(a, b);
+        }
+        System.out.println("Wrong operation");
+        return -1;
     }
 }
 
-class Calculator {
-    public static double calculate(int a, char op, int b) {
-        if (op == '+') {
-            return a + b;
-        } else if (op == '-') {
-            return a - b;
-        } else if (op == '*') {
-            return a * b;
-        } else if (op == '/') {
-            if (b == 0) {
-                return -1;
-            } else {
-                return (double) a / b;
-            }
+public class Lab {
+    public static void main(String[] args) {
+        int a;
+        int b;
+        String operation;
+        if (args.length == 3) {
+            a = Integer.parseInt(args[0]);
+            operation = args[1];
+            b = Integer.parseInt(args[2]);
+        } else {
+            Scanner s = new Scanner(System.in);
+            a = s.nextInt();
+            operation = s.next();
+            b = s.nextInt();
         }
-        return 0;
+        if (a < 0 || b < 0) {
+            System.out.println("Only positive numbers");
+            return;
+        }
+        Calculator calculator = new Calculator();
+        System.out.println(calculator.calculate(a, operation, b));
     }
 }

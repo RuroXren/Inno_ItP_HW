@@ -1,18 +1,19 @@
 #include <stdio.h>
 #include <string.h>
 
-/*
-Exercise 1 
-Write a program that prompts the user for a string, and prints its reverse 
-*/
-
 int main() {
-    char msg[1000];
-
-    scanf("%s", msg);
-    int l = strlen(msg);
-
-    for( int i = l - 1; i>0; i++ )
-        printf("%c", msg[i]);
-    return 0;
+  char s[100];
+  int i, len;
+  printf("Enter a string: ");
+  fgets(s, 100, stdin);
+  len = strlen(s);
+  if (len > 0 && s[len - 1] == '\n') {
+    s[len - 1] = '\0';
+    len--;
+  }
+  for (i = len - 1; i >= 0; i--) {
+    printf("%c", s[i]);
+  }
+  printf("\n");
+  return 0;
 }
